@@ -1,10 +1,11 @@
 Welcome to the amlr-gliders wiki!
 
+See the pages navigation menu to the right for a complete list of wiki pages and contents.
+
 # Contents
 
 * [Background](#background)
 * [Repo Contents](#repo-contents)
-* [Processing Cookbook](#Processing-Cookbook.md)
 
 # Background
 
