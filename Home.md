@@ -45,6 +45,8 @@ For details about the Python scripts and how to use them, see here (link todo)
 
 ## Other
 
+Other files:
+
 * The environment.yml file can be used to create an amlr-gliders [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html), with all required packages installed.
 
 * The requirements.txt and setup.py files allow users to use [pip](https://pip.pypa.io/en/stable/) to [install](https://pip.pypa.io/en/stable/topics/local-project-installs/) the amlr-gliders package.
