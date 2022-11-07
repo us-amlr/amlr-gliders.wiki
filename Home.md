@@ -17,7 +17,7 @@ The us-amlr/amlr-gliders repo contains Python functions, contained in the amlrgl
 
 The amlr-gliders repo attempts to follow Python repo structure best practices. This repo contains the following:
 
-## amlgliders module
+## amlrgliders
 
 The [amlrgliders module](https://github.com/us-amlr/amlr-gliders/tree/main/amlrgliders) contains functions used by the amlrgliders [scripts](#scripts) to process AMLR glider data and write data products. This includes functions to create the gdm object or write intermediate products needed for acoustic data processing, as well as to scrape real-time data from the SFMC.
 
