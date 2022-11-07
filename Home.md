@@ -2,29 +2,49 @@ Welcome to the amlr-gliders wiki!
 
 # Contents
 
-* Background
-* Repo Structure
-* Deployment Configuration
-* Processing in GCP
+* [Background](#background)
+* [Repo Contents](#repo-contents)
+* Deployment Configuration (link todo)
+* Processing in GCP (link todo)
 
 # Background
 
-The [AERD](https://www.fisheries.noaa.gov/about/antarctic-ecosystem-research-division-southwest-fisheries-science-center) glider team is transitioning to using the Cloud for glider and glider sensor data storage and processing. This has required developing tools in Cloud-friendly language, specifically Python, that rely on consistent data organization.
+The [AERD](https://www.fisheries.noaa.gov/about/antarctic-ecosystem-research-division-southwest-fisheries-science-center) glider team is transitioning to using the Cloud for glider and glider sensor data storage and processing. This has necessitated developing tools in Cloud-friendly languages, specifically Python, that rely on consistent data organization and utilize existing tools for AMLR-specific needs.
 
-The us-amlr/amlr-gliders repo contains Python functions, contained in the amlrgliders package, and shell scripts to process AMLR glider data and output necessary data products. These functions and scripts depend on the AMLR Glider Directory Structure (link todo), and have been designed to run both locally and in the Cloud (i.e., in the AMLR GCP project). The main processing code relies heavily on [gdm](https://github.com/kerfoot/gdm), a platform agnostic data model for profiling ocean gliders written by John Kerfoot. 
+The us-amlr/amlr-gliders repo contains Python functions, contained in the amlrgliders module, Python and shell scripts, and other resources to process AMLR glider data and output necessary data products. These functions and scripts depend on the AMLR Glider Directory Structure (link todo), and have been designed to run both locally and in the Cloud (i.e., in the AMLR GCP project). The main processing code relies heavily on [gdm](https://github.com/kerfoot/gdm), a platform agnostic data model for profiling ocean gliders written by John Kerfoot. As described in the [gdm wiki](https://github.com/kerfoot/gdm/wiki), gdm parses Slocum dba files into [pandas DataFrames](https://pandas.pydata.org/docs/reference/frame.html) and [xarray Datasets](http://xarray.pydata.org/en/stable/data-structures.html#dataset), allowing users to both easily export these data to NetCDF files and use other pandas/xarray-dependent data processing and quality control packages such as [Glidertools](https://github.com/GliderToolsCommunity/GliderTools).
 
 # Repo Contents
 
-This page describes the contents of the [amlr-gliders repo](https://github.com/us-amlr/amlr-gliders).
+The amlr-gliders repo attempts to follow Python repo structure best practices. This repo contains the following:
 
-## General
+## amlgliders module
 
-The amlr-gliders repo attempts to follow Python repo structure best practices: 
+The [amlrgliders module](https://github.com/us-amlr/amlr-gliders/tree/main/amlrgliders) contains functions used by the amlrgliders [scripts](#scripts) to process AMLR glider data and write data products. This includes functions to create the gdm object or write intermediate products needed for acoustic data processing, as well as to scrape real-time data from the SFMC.
 
-* The [amlrgliders module](https://github.com/us-amlr/amlr-gliders/tree/main/amlrgliders) contains Python functions used during processing. 
-* The [notebooks folder](https://github.com/us-amlr/amlr-gliders/tree/main/notebooks) contains sample notebooks intended to be a starting point for additional glider data processing or explanation steps. These notebooks are described in detail [below](#notebooks).
-* The [resources folder](https://github.com/us-amlr/amlr-gliders/tree/main/resources) contains 
+## notebooks
 
-## Notebooks
+The [notebooks folder](https://github.com/us-amlr/amlr-gliders/tree/main/notebooks) contains sample notebooks for additional glider data processing or explanation steps. These notebooks are intended to be a starting point for users to develop their own notebooks for specific projects. Sample notebooks include:
 
-## Resources
+* todo: notebook descriptions
+
+## resources
+
+The [resources folder](https://github.com/us-amlr/amlr-gliders/tree/main/resources) contains non-Python processing tools and example files/templates. Specifically:
+
+* config-templates: Folder containing the AMLR templates for [gdm config files](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Files). See here (link todo) for more information.
+
+* processDbds_usamlr.sh: The amlr-gliders scripts utilize the [kerfoot/slocum](https://github.com/kerfoot/slocum) repo to convert Slocum binary files to DBA files that can be parsed by gdm. This repo contains the [executables](https://github.com/kerfoot/slocum/tree/master/linux-bin) provided by Teledyne, as well as [shell scripts](https://github.com/kerfoot/slocum/tree/master/bin2ascii) that serve as wrappers around the executables. While we can run the cac2lower script as written in the slocum repo, the processDbds script required several AMLR/GCP-specific edits and thus was included directly in this repo.
+
+* sample-script.sh: a sample of a potential script to run on the GCP VM to scrape files from the SFMC (if necessary), convert the binary files to ascii, and process the glider data.
+
+* local_amlr07_test.py and list_image_files.R: scripts used for testing that should not be used for any production actions.
+
+## scripts
+
+For details about the Python scripts and how to use them, see here (link todo)
+
+## Other
+
+* The environment.yml file can be used to create an amlr-gliders [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html), with all required packages installed.
+
+* The requirements.txt and setup.py files allow users to use [pip](https://pip.pypa.io/en/stable/) to [install](https://pip.pypa.io/en/stable/topics/local-project-installs/) the amlr-gliders package.
