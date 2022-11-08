@@ -67,4 +67,4 @@ gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT2 && ./$SCRIPT2
 
 The install scripts are [here (pt 1)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt1.sh) and [here (pt 2)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt2.sh).
 
-TODO: steps for additional users (i.e., not Sam) to be able to run amlr-glider scripts on glider-proc.
+TODO: steps for additional users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.

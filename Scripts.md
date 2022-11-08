@@ -1,6 +1,6 @@
 The [amlr-gliders scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scripts) contain both required positional arguments, and optional arguments. Positional arguments do not have any '-' in the name, and are indicated in the docs with text such as 'first argument'. Arguments that begin with '--' are optional arguments.
 
-## amlr_scrape_sfmc.py
+# amlr_scrape_sfmc.py
 
 The [amlr_scrape_sfmc.py](https://github.com/us-amlr/amlr-gliders/blob/main/scripts/amlr_scrape_sfmc.py) script uses [rsync](https://en.wikipedia.org/wiki/Rsync) to scrape files from the [SFMC](https://sfmc.webbresearch.com/sfmc) to a temporary directory on the VM. It then copies appropriate files to their defined location in the relevant glider deployment directory in the glider deployment bucket. 
 
@@ -22,7 +22,7 @@ Input arguments:
 
 * --loglevel: [Verbosity level](https://docs.python.org/3/howto/logging.html) of the script; one of 'debug', 'info', 'warning', 'error', 'critical'. The default is 'info'.
 
-## amlr_binary_to_dba.py
+# amlr_binary_to_dba.py
 
 The amlr_binary_to_dba.py script is a wrapper around the cac2lower.sh and processDbds.sh shell scripts written by John Kerfoot to make all cache files lowercase and convert binary files to ascii, respectively.
 
@@ -42,7 +42,7 @@ Input arguments:
 
 * --loglevel: [Verbosity level](https://docs.python.org/3/howto/logging.html) of the script; one of 'debug', 'info', 'warning', 'error', 'critical'. The default is 'info'.
 
-## amlr_process_dba_to_nc.py
+# amlr_process_dba_to_nc.py
 
 The [amlr_process_dba_to_nc.py](https://github.com/us-amlr/amlr-gliders/blob/main/scripts/amlr_process_dba_to_nc.py) script processes raw (ascii) AMLR glider data using the gdm package. Depending on the arguments passed to the script (described below), various NetCDF files and intermediate data products may also be created. 
 

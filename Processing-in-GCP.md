@@ -20,7 +20,7 @@ See [here](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Fil
 
 # Processing
 
-A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their input are described in more detail [here](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
+A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their input are described in more detail on the [Scripts page](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
 
 ## Scrape Data from the SFMC
 
