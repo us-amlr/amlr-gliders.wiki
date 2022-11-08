@@ -1,4 +1,6 @@
-The [amlr-gliders scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scripts) contain both required positional arguments, and optional arguments. Positional arguments do not have any '-' in the name, and are indicated in the docs with text such as 'first argument'. Arguments that begin with '--' are optional arguments.
+The [amlr-gliders scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scripts) contain both required positional arguments, and optional arguments. Positional arguments do not have any '-' in their names below, and are indicated in the docs with text such as 'first argument'. Arguments that begin with '--' in the docs below are optional arguments. 
+
+Note that positional arguments can still be named in the command line command. For instance, the 'mode' argument could be specified via `--mode=rt`.
 
 # amlr_scrape_sfmc.py
 

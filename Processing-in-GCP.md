@@ -38,7 +38,7 @@ Convert Slocum binary files to ascii DBA files.
 This script requires that the glider deployment bucket be mounted on the VM (at the bucket_path argument). The script runs the provided processDbds.sh file on the 'binary' folder for the given deployment/mode, and attempts to write the output files to the relevant 'ascii' folder. For instance, in the below command the script attembs to convert all binary files in 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/binary/rt' to ascii files, and then write the ascii files to 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/ascii/rt'.
 
 ```bash
-amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO --mode=rt --bucket_path=amlr-gliders-deployments-dev --processDbds_file=amlr-gliders/resources/processDbds_usamlr.sh
+amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --processDbds_file=amlr-gliders/resources/processDbds_usamlr.sh
 ```
 
 ## DBA Files to NetCDF
@@ -46,7 +46,7 @@ amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO --mode=rt --
 Parse DBA files, and write the parsed data or intermediate data products to NetCDF files as specified. Sample run:
 
 ```bash
-amlr-gliders/scripts/amlr_process_glider.py amlr07-20221025 SANDIEGO --mode=rt --bucket_path=amlr-gliders-deployments-dev --numcores=16 --write_trajectory
+amlr-gliders/scripts/amlr_process_glider.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --numcores=16 --write_trajectory
 ```
 
 ### Data Products
