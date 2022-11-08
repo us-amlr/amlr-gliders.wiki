@@ -51,10 +51,15 @@ The [amlr_process_dba_to_nc.py](https://github.com/us-amlr/amlr-gliders/blob/mai
 The amlr-gliders processing workflow is as follows:
 
 1) Create a [GliderDataModel object](https://github.com/kerfoot/gdm/blob/main/gdm/__init__.py) by pointing to the config files.
-2) Parse all DBA files into two data frames within the gdm object: one with profile metadata, and one with the trajectory (glider) data. This is done via parallel processing, using the number of cores specified by the --numcores argument. Note that gdm adds several additional columns in addition to the native sensors contained in the raw data file; these columns are described [here](https://github.com/kerfoot/gdm/wiki/Cookbook#parsing-dbas).
-3) Write these two data frames to two [parquet files](https://arrow.apache.org/docs/python/parquet.html) at 'glider-YYYYmmdd/glider/data/tmp'. Parsing the DBA files is one of the longer steps of this process, and thus saving these intermediate files allows the script to quickly read in the data using the --loadfromtmp flag if the script needs to be rerun, for instance to write a new output file. This also allows users to read in these parquet files, if preferred over NetCDF files.
+
+2) Parse all DBA files into two data frames within the gdm object: one with profile metadata, and one with the trajectory (glider) data. This is done via parallel processing, using the number of cores specified by the --numcores argument. Note that gdm adds several additional columns in addition to the native sensors contained in the raw data file; these columns are described [here](https://github.com/kerfoot/gdm/wiki/Cookbook#parsing-dbas). 
+
+3) Write these two data frames to two [parquet files](https://arrow.apache.org/docs/python/parquet.html) at 'glider-YYYYmmdd/glider/data/tmp'. Parsing the DBA files is one of the longer steps of this process, and thus saving these intermediate files allows the script to quickly read in the data using the --loadfromtmp flag if the script needs to be rerun, for instance to write a new output file. This also allows users to read in these parquet files, if preferred over NetCDF files. Note the additional processing steps described in step 4 have not been performed on the data stored in these parquet files.
+
 4) Do very basic data cleanup: make all sensor names lowercase, remove any glider data that could not be processed (i.e., with timestamps of 1970-01-01), and remove any duplicate timestamps.
+
 5) Create interpolated variables for depth (calculated from CTD measurements) and the following measured sensor values: m_depth, m_pitch, and m_roll. These interpolated variables all have an i prefix, e.g., idepth, imdepth, and impitch. Note that as described [here](https://github.com/kerfoot/gdm/wiki/Cookbook#parsing-dbas), gdm already created linearly interpolated latitude and longitude columns (ilatitude and ilongitude).
+
 6) Create/write intermediate or output products as specified. The data products are described in more detail [here](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#data-products).
 
 Input arguments:
