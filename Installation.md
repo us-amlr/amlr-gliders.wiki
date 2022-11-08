@@ -23,8 +23,9 @@ You can now, for instance, open jupyter lab and select the amlr-gliders kernel. 
 ```bash
 conda activate amlr-gliders
 jupyter lab
-#select amlr-gliders kernel in JupyterLab window
 ```
+
+This will open an instance of jupyter lab. Open a new notebook and select the 'amlr-gliders' kernel
 
 # Google Cloud - Notebook
 
