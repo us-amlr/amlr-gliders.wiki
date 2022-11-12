@@ -1,22 +1,24 @@
-Users can install the amlr-gliders package, and/or install the amlr-gliders [conda environment](https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/environments.html). The conda environment also includes jupyterlab, and glider data processing packages such as GliderTools. 
+Users can install the amlr-gliders package, and/or install the [amlr-gliders conda environment](https://github.com/us-amlr/amlr-gliders/blob/main/environment.yml) (see a general description of conda environments [here](https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/environments.html)). The conda environment also includes jupyterlab, and glider data processing packages such as GliderTools. 
 
 The following represents the recommended ways to install the amlr-gliders conda environment and package locally, for several different situations:
 
 # Local
 
-1) Clone the repo to your local machine using your preferred method (e.g., [GitHub Desktop](https://desktop.github.com/))
+1) Clone the amlr-gliders repo to your local machine using your preferred method (e.g., [GitHub Desktop](https://desktop.github.com/))
 2) Open the [Anaconda Navigator](https://www.anaconda.com/)
 3) Launch the CMD.exe Prompt, and run the following commands. Make sure to update the path to the amlr-gliders/environment.yml file and the amlr-gliders folder
 
 ```bash
-# Make conda environments accessible from JupyterLab. This must only be run once
+# Make conda environments accessible from JupyterLab. This only has to be run once
 pip install nb_conda
 
-# Create and activate the amlr-gliders conda environment; make sure path is correct/complete
+# Create and activate the amlr-gliders conda environment
+# make sure the path for environment.yml is correct/complete
 conda env create -f amlr-gliders/environment.yml
 conda activate amlr-gliders
 
-# install amlr-gliders package; make sure path is correct/complete
+# install amlr-gliders package
+# make sure the path to the amlr-gliders repo folder is correct/complete
 pip install -e amlr-gliders
 ```
 
@@ -52,4 +54,4 @@ gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT2 && ./$SCRIPT2
 
 The install scripts are [here (pt 1)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt1.sh) and [here (pt 2)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt2.sh).
 
-TODO: steps for additional users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.
+TODO: there are additional steps for other users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.

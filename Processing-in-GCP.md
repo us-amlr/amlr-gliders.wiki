@@ -1,12 +1,12 @@
-The amlr-gliders repo is structured such that Python functions in the amlrgliders module are called by Python [scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scripts), created using [argparse](https://towardsdatascience.com/a-simple-guide-to-command-line-arguments-with-argparse-6824c30ab1c3), that can be run from the command line. Including these scripts in the repo allows users to run the scripts on VMs to easily process data, rather than having to do everything from, e.g., a Jupyter notebook.
+The amlr-gliders repo is structured such that Python functions in the module [amlrgliders](https://github.com/us-amlr/amlr-gliders/tree/main/amlrgliders) are called by Python [scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scripts), created using [argparse](https://towardsdatascience.com/a-simple-guide-to-command-line-arguments-with-argparse-6824c30ab1c3), that can be run from the command line. Including these scripts in the repo allows users to run the scripts on VMs to easily process data, rather than having to do everything by hand from, e.g., a Jupyter notebook.
 
-Processing AMLR glider currently consists of three main steps, for which there are three scripts: 
+There are currently three scripts: 
 
 1) Scraping data from the SFMC, and copying that data (e.g., sbd/tbd/ad2 files) to appropriate places in the relevant glider deployment directory.
 2) Using an adapted version of John Kerfoot's processDbds.sh script to convert Slocum binary files to Ascii DBA files.
-3) Use gdm to parse DBA files and write NetCDF files and AMLR-specific intermediate data products.
+3) Use [gdm](https://github.com/kerfoot/gdm) to parse DBA files and write NetCDF files and AMLR-specific intermediate data products.
 
-This page describes how these scripts can be used to process AMLR glider data in the AMLR GCP project. See the [Google Cloud - VM installation section](https://github.com/us-amlr/amlr-gliders/wiki/Installation#google-cloud---vm) for how to install amlr-gliders on a GCP VM.
+This page describes how these scripts can be used to process AMLR glider data in the AMLR GCP project. See the [installation page](https://github.com/us-amlr/amlr-gliders/wiki/Installation#google-cloud---vm) for how to install amlr-gliders on a GCP VM.
 
 [Todo](https://github.com/us-amlr/amlr-gliders/issues/2): add test files to the repo to use in the below examples.
 
@@ -16,17 +16,17 @@ To process data and write outputs with appropriate metadata, amlr-gliders requir
 
 Templates for these files (deployment.yml, instruments.yml, sensor_defs.yml, and global_attributes.yml) are in the [amlr-gliders/resources](https://github.com/us-amlr/amlr-gliders/tree/main/resources/config-templates) folder. Note that there are two different global_attributes.yml templates: one for FREEBYRD deployments and one for SANDIEGO deployments. The deployment, instruments, and global_attributes yaml files will need to be updated with relevant metadata for each deployment; sensor_defs.yml only needs to be updated if Teledyne adds new sensors to the gliders.
 
-See [here](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Files#contents) in the gdm wiki for more details.
+See the [gdm config wiki page](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Files#contents) for more details.
 
 # Processing
 
-A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their input are described in more detail on the [Scripts page](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
+A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their inputs are described in more detail on the [Scripts page](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
 
 Note that before running any of the below commands, two commands must be run on the glider-proc VM: 1) the `startup_glider_proc.sh` script to use gcsfuse to mount the glider deployment and raw imagery buckets, and 2) the amlr-gliders conda environment must be activated. 
 
 ## Scrape Files from the SFMC
 
-Rsync files from the SFMC to the VM, and then copy appropriate files (listed [here](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#scrape-data-from-the-sfmc)) to the glider deployment folder in the glider deployments directory.
+Rsync files from the SFMC to the VM, and then copy specified files (described [here](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#scrape-data-from-the-sfmc)) to the glider deployment folder in the glider deployments directory.
 
 ```bash
 amlr-gliders/scripts/amlr_scrape_sfmc.py amlr07-20221025 SANDIEGO
@@ -37,7 +37,7 @@ amlr-gliders/scripts/amlr_scrape_sfmc.py amlr07-20221025 SANDIEGO
 
 Convert Slocum binary files to ascii DBA files. 
 
-This script requires that the glider deployment bucket be mounted on the VM (at the bucket_path argument). The script runs the provided processDbds.sh file on the 'binary' folder for the given deployment/mode, and attempts to write the output files to the relevant 'ascii' folder. For instance, in the below command the script attembs to convert all binary files in 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/binary/rt' to ascii files, and then write the ascii files to 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/ascii/rt'.
+This script requires that the glider deployment bucket be mounted on the VM (at the bucket_path argument). The script runs the provided processDbds_usamlr.sh file on the 'binary' folder for the given deployment/mode, and attempts to write the output files to the relevant 'ascii' folder. For instance, in the below command the script attembs to convert all binary files in 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/binary/rt' to ascii files, and then write the ascii files to 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/ascii/rt'.
 
 ```bash
 amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --processDbds_file=amlr-gliders/resources/processDbds_usamlr.sh
@@ -45,7 +45,7 @@ amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_
 
 ## DBA Files to NetCDF
 
-Parse DBA files, and write the parsed data or intermediate data products to NetCDF files as specified. Sample run:
+Parse DBA files (with minor data cleaning), write data products as specified, and returned the parsed data. 
 
 ```bash
 amlr-gliders/scripts/amlr_process_glider.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --numcores=16 --write_trajectory
@@ -71,10 +71,22 @@ The interpolated values are generally what are used to generate the data product
 
 The amlr_process_dba_to_nc.py script contains several flags that let the user specify which data products they wish to create:
 
-* NetCDF files for the IOOS NGDAC: TODO, in development. Will indicate if NGDAC-compliant NetCDF files (one per profile) should be written to 'glider-YYYYmmdd/glider/data/out/nc/ngdac'
+#### NetCDF Files
 
-* Trajectory (timeseries) NetCDF files: If the --write_trajectory flag is passed, the script will use the gdm feature [to_timeseries_dataset](https://github.com/kerfoot/gdm/wiki/Cookbook#exporting) to convert the gdm object to an xarray dataset. The script will then write that xarray dataset to two NetCDF files in the '' folder a '-trajectory-full.nc' NetCDF file with all 1000+ sensor variables, and a '-trajectory.nc' NetCDF file with only the most commonly used variables (listed [here](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py#L227)). These NetCDF files will be written to 'glider-YYYYmmdd/glider/data/out/nc/trajectory'.
+NetCDF files for the IOOS NGDAC: TODO, in development. Will indicate if NGDAC-compliant NetCDF files (one per profile) should be written to 'glider-YYYYmmdd/glider/data/out/nc/ngdac'
 
-* Files for acoustic processing: If the --write_acoustics flag is passed, the script will use the amlr_acoustics function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to generate the files needed for processing AMLR acoustic data in Echoview. These files (pitch, roll, GPS, depth) are written to 'glider-YYYYmmdd/glider/data/out/acoustics'. Note that these files are generated using interpolated variables: idepth, imroll, impitch, ilatitude, and ilongitude.
+If the --write_trajectory flag is passed, the script will use the gdm feature [to_timeseries_dataset](https://github.com/kerfoot/gdm/wiki/Cookbook#exporting) to convert the gdm object to an xarray dataset. The script will then write that xarray dataset to two NetCDF files in the 'glider/data/out/trajectory' folder: 1) a '-trajectory-full.nc' NetCDF file with all 1000+ sensor variables, and 2) a '-trajectory.nc' NetCDF file with only the most commonly used variables (listed [here](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py#L209-L216)).
 
-* Imagery metadata file: If the --write_imagery flag is passed, the script will use the amlr_imagery function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to extract date/times from the imagery file names, match these timestamps up with the glider data, and write a CSV file to 'glider-YYYYmmdd/glider/data/out/cameras' with the metadata (e.g., depth) for each image. Note that this files is generated using interpolated variables (e.g., idepth, imroll, and ilatitude). To match up the image timestamps with the glider data, amlr_imagery uses the [sel function](https://docs.xarray.dev/en/stable/generated/xarray.DataArray.sel.html) with method 'nearest'. The output files includes a column 'diff_dt_seconds' that represents the difference between the image datetime and the glider datetime in seconds; note that if this value is greater than a few seconds then the glider data might not be representative of the conditions at the time the image was taken.
+#### Acoustics
+
+If the --write_acoustics flag is passed, the script will use the amlr_acoustics function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to generate the files needed for processing AMLR acoustic data in Echoview. These files (pitch, roll, GPS, depth) are written to 'glider-YYYYmmdd/glider/data/out/acoustics'. 
+
+Note that these files are generated using interpolated variables, specifically: idepth, imroll, impitch, ilatitude, and ilongitude.
+
+#### Imagery
+
+If the --write_imagery flag is passed, the script will use the amlr_imagery function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to extract date/times from the imagery file names, match these timestamps up with the glider data, and write a CSV file to 'glider-YYYYmmdd/glider/data/out/cameras' with the metadata (e.g., depth) for each image. 
+
+To match up the image timestamps with the glider data, amlr_imagery uses the [sel function](https://docs.xarray.dev/en/stable/generated/xarray.DataArray.sel.html) with method 'nearest'. The output files includes a column 'diff_dt_seconds' that represents the difference between the image datetime and the glider datetime in seconds; note that if this value is greater than a few seconds then the glider data might not be representative of the conditions at the time the image was taken.
+
+Note that this files is generated using interpolated variables, specifically: idepth, imroll, impitch, ilatitude, and ilongitude.
