@@ -1,6 +1,8 @@
-# Local
+Users can install the amlr-gliders package, and/or install the amlr-gliders [conda environment](https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/environments.html). The conda environment also includes jupyterlab, and glider data processing packages such as GliderTools. 
 
-The following steps represent the recommended way to install amlr-gliders locally:
+The following represents the recommended ways to install the amlr-gliders conda environment and package locally, for several different situations:
+
+# Local
 
 1) Clone the repo to your local machine using your preferred method (e.g., [GitHub Desktop](https://desktop.github.com/))
 2) Open the [Anaconda Navigator](https://www.anaconda.com/)
@@ -29,24 +31,7 @@ This will open an instance of jupyter lab. Open a new notebook and select the 'a
 
 # Google Cloud - Notebook
 
-Todo
-
-<!-- After creating a notebook in GCP, open a terminal window and run the following:
-
-```bash
-git clone https://github.com/us-amlr/amlr-gliders
-conda env create -f amlr-gliders/environment.yml
-conda activate amlr-gliders
-pip install -e amlr-gliders
-
-```
-
-If the amlr-gliders kernel is not available in JupyterLab:
-
-```bash
-conda activate base
-pip install nb_conda
-``` -->
+Similar to local installation, theoretically users should be able to open a terminal window after creating a GCP notebook and run the commands to create the amlr-gliders conda environment and install the amlr-gliders package. However, sometimes this causes permissions issues, and thus it may sometimes be easier (but less reproducible) to install packages by running, e.g., `% pip install Glidertools` in a Notebook.
 
 # Google Cloud - VM
 

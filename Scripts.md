@@ -2,9 +2,17 @@ The [amlr-gliders scripts](https://github.com/us-amlr/amlr-gliders/tree/main/scr
 
 Note that positional arguments can still be named in the command line command. For instance, the 'mode' argument could be specified via `--mode=rt`.
 
+See [this page](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP) for examples of using these scripts.
+
 # amlr_scrape_sfmc.py
 
 The [amlr_scrape_sfmc.py](https://github.com/us-amlr/amlr-gliders/blob/main/scripts/amlr_scrape_sfmc.py) script uses [rsync](https://en.wikipedia.org/wiki/Rsync) to scrape files from the [SFMC](https://sfmc.webbresearch.com/sfmc) to a temporary directory on the VM. It then copies appropriate files to their defined location in the relevant glider deployment directory in the glider deployment bucket. 
+
+Currently this script copies several files types top different locations in the amlr-gliders-deployments-dev bucket: 
+
+1) copies cache (.cac) files to the cache bucket folder.
+2) copies std/tbd files to 'glider/data/in/binary/rt' in the relevant glider deployment folder
+3) copies ad2 files to to 'sensors/nortek/data/in/rt' in the relevant glider deployment folder
 
 Input arguments:
 

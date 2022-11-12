@@ -3,14 +3,14 @@ The amlr-gliders repo is structured such that Python functions in the amlrglider
 Processing AMLR glider currently consists of three main steps, for which there are three scripts: 
 
 1) Scraping data from the SFMC, and copying that data (e.g., sbd/tbd/ad2 files) to appropriate places in the relevant glider deployment directory.
-2) Using an adapted version of John Kerfoots processDbds.sh script to convert Slocum binary files to Ascii DBA files.
+2) Using an adapted version of John Kerfoot's processDbds.sh script to convert Slocum binary files to Ascii DBA files.
 3) Use gdm to parse DBA files and write NetCDF files and AMLR-specific intermediate data products.
 
 This page describes how these scripts can be used to process AMLR glider data in the AMLR GCP project. See the [Google Cloud - VM installation section](https://github.com/us-amlr/amlr-gliders/wiki/Installation#google-cloud---vm) for how to install amlr-gliders on a GCP VM.
 
-Todo: add test files to the repo to use in the below examples.
+[Todo](https://github.com/us-amlr/amlr-gliders/issues/2): add test files to the repo to use in the below examples.
 
-# Deployment Configuration
+# Deployment Config Files
 
 To process data and write outputs with appropriate metadata, amlr-gliders requires that each deployment have four yaml metadata files. As described in the [AMLR Glider Directory Structure](https://docs.google.com/document/d/1X5DB4rQRBhBqnFdAAY_5Eyh_yPjG3UZ43Ga7ZGWcSsg/edit?usp=sharing), these files live in 'glider-YYYYmmdd/glider/config/gdm' and must be part of each glider deployment directory. 
 
@@ -22,9 +22,11 @@ See [here](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Fil
 
 A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their input are described in more detail on the [Scripts page](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
 
-## Scrape Data from the SFMC
+Note that before running any of the below commands, two commands must be run on the glider-proc VM: 1) the `startup_glider_proc.sh` script to use gcsfuse to mount the glider deployment and raw imagery buckets, and 2) the amlr-gliders conda environment must be activated. 
 
-Rsync files from the SFMC to the VM, and then copy appropriate files to the glider deployment folder in the glider deployments directory.
+## Scrape Files from the SFMC
+
+Rsync files from the SFMC to the VM, and then copy appropriate files (listed [here](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#scrape-data-from-the-sfmc)) to the glider deployment folder in the glider deployments directory.
 
 ```bash
 amlr-gliders/scripts/amlr_scrape_sfmc.py amlr07-20221025 SANDIEGO
@@ -49,6 +51,22 @@ Parse DBA files, and write the parsed data or intermediate data products to NetC
 amlr-gliders/scripts/amlr_process_glider.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --numcores=16 --write_trajectory
 ```
 
+### Data Cleaning and Calculations
+
+This section describes any changes made to the raw glider sensor data, i.e, situations where the output data has anything other than the raw sensor values.
+
+gdm performs some data cleaning:
+
+* Replace all latitude values not between (inclusive) 90 and -90 with NaN
+* Replace all longitude values not between (inclusive) 180 and -180 with NaN
+* Replace all pressure sensor values less than 0 with NaN. A 'pressure sensor' is any variables with units of 'bar', such as 'm_pressure'
+
+gdm also performs some data calculations and creates new columns described [here](https://github.com/kerfoot/gdm/wiki/Cookbook#parsing-dbas). gdm uses the [gsw package](https://github.com/TEOS-10/GSW-Python) for CTD calculations, and the [interpolate](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.interpolate.html) function with the linear method to interpolate lat and lon values. Note that in the gdm object, the interpolated lat/lon columns are named ilatitude and ilongitude, respectively, but they are renamed as simply lat and lon in NetCDF outputs to align with CF standard names.
+
+The [amlr_gdm function](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) from amlr-gliders also uses [interpolate](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.interpolate.html) (also with the linear method) to calculate several interpolated values for depth (new column idepth), m_depth (imdepth), m_pitch (impitch), and m_roll (imroll). If desired, more variables can be interpolated and included in the default outputs.
+
+The interpolated values are generally what are used to generate the data products described below.
+
 ### Data Products
 
 The amlr_process_dba_to_nc.py script contains several flags that let the user specify which data products they wish to create:
@@ -57,6 +75,6 @@ The amlr_process_dba_to_nc.py script contains several flags that let the user sp
 
 * Trajectory (timeseries) NetCDF files: If the --write_trajectory flag is passed, the script will use the gdm feature [to_timeseries_dataset](https://github.com/kerfoot/gdm/wiki/Cookbook#exporting) to convert the gdm object to an xarray dataset. The script will then write that xarray dataset to two NetCDF files in the '' folder a '-trajectory-full.nc' NetCDF file with all 1000+ sensor variables, and a '-trajectory.nc' NetCDF file with only the most commonly used variables (listed [here](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py#L227)). These NetCDF files will be written to 'glider-YYYYmmdd/glider/data/out/nc/trajectory'.
 
-* Files for acoustic processing: If the --write_acoustics flag is passed, the script will use the amlr_acoustics function in the [amlrgliders.process.py module](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to generate the files needed for processing AMLR acoustic data in Echoview. These files (pitch, roll, GPS, depth) are written to 'glider-YYYYmmdd/glider/data/out/acoustics'.
+* Files for acoustic processing: If the --write_acoustics flag is passed, the script will use the amlr_acoustics function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to generate the files needed for processing AMLR acoustic data in Echoview. These files (pitch, roll, GPS, depth) are written to 'glider-YYYYmmdd/glider/data/out/acoustics'. Note that these files are generated using interpolated variables: idepth, imroll, impitch, ilatitude, and ilongitude.
 
-* Imagery metadata file: If the --write_imagery flag is passed, the script will use the amlr_imagery function in the [amlrgliders.process.py module](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to extract date/times from the imagery file names, match these timestamps up with the glider data, and write a CSV file to 'glider-YYYYmmdd/glider/data/out/cameras' with the metadata (e.g., depth) for each image. 
+* Imagery metadata file: If the --write_imagery flag is passed, the script will use the amlr_imagery function in the module [amlrgliders.process](https://github.com/us-amlr/amlr-gliders/blob/main/amlrgliders/process.py) to extract date/times from the imagery file names, match these timestamps up with the glider data, and write a CSV file to 'glider-YYYYmmdd/glider/data/out/cameras' with the metadata (e.g., depth) for each image. Note that this files is generated using interpolated variables (e.g., idepth, imroll, and ilatitude). To match up the image timestamps with the glider data, amlr_imagery uses the [sel function](https://docs.xarray.dev/en/stable/generated/xarray.DataArray.sel.html) with method 'nearest'. The output files includes a column 'diff_dt_seconds' that represents the difference between the image datetime and the glider datetime in seconds; note that if this value is greater than a few seconds then the glider data might not be representative of the conditions at the time the image was taken.
