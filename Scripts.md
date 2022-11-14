@@ -46,7 +46,7 @@ Input arguments:
 
 * deployments_path: Fourth argument; the machine path to the (likely mounted) glider deployments directory. In GCP, this will be the mounted bucket path (e.g., '$HOME/amlr-gliders-deployments-dev').
 
-* processDbds_file: Path to the processDbds shell script. This will usually be '$HOME/amlr-gliders/resources/processDbds_usamlr.sh'.
+* --processDbds_file: Path to the USAMLR processDbds shell script. The default is '/opt/amlr-gliders/resources/processDbds_usamlr.sh'.
 
 * --cac2lower_file: Path to the cac2lower shell script. The default is '/opt/slocum/bin2ascii/cac2lower.sh'. 
 

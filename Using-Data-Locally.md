@@ -1,0 +1,5 @@
+Running scripts and doing data analysis in the Cloud is more direct (i.e., bringing the code to the data), but is not always practical for a variety of reasons. Thus, it is important to be able to copy data from GCP buckets to your local machine to use in local scripts.
+
+[This section](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#data-products) describes the various data products that can be created by code in the amlr-gliders package. Once these data products have been created, users can download them using [gsutil commands](https://docs.google.com/document/d/1wWxq79JPuD5A92XTeH-FVJYA87qW2UlfEtKU1yxrSb8/edit?usp=share_link) (recommended), or by navigating to a file in the Cloud Console and downloading individual files (e.g., [here](https://console.cloud.google.com/storage/browser/_details/amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/out/nc/trajectory/amlr07-20221025-delayed-trajectory.nc;tab=live_object?project=ggn-nmfs-usamlr-dev-7b99)). Then users will have the files locally and can point to them from their local R/Python/Matlab code.
+
+TODO: provide a specific example

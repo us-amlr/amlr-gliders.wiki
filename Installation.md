@@ -33,11 +33,15 @@ This will open an instance of jupyter lab. Open a new notebook and select the 'a
 
 # Google Cloud - Notebook
 
-Similar to local installation, theoretically users should be able to open a terminal window after creating a GCP notebook and run the commands to create the amlr-gliders conda environment and install the amlr-gliders package. However, sometimes this causes permissions issues, and thus it may sometimes be easier (but less reproducible) to install packages by running, e.g., `% pip install Glidertools` in a Notebook.
+Similar to local installation, theoretically users should be able to open a terminal window after creating a GCP notebook and run the commands to create the amlr-gliders conda environment and install the amlr-gliders package as in the 'local' section. However, sometimes this causes permissions issues, and thus it may sometimes be easier (but less reproducible) to install packages by running, e.g., `% pip install Glidertools` in a Notebook.
 
 # Google Cloud - VM
 
-The following commands are run by Sam in his Cloud Shell environment to do necessary Linux VM management to be able to use the  amlr-gliders package on the glider-proc VM in GCP:
+Within the AMLR GCP Dev project...
+
+TODO: update
+
+The following<!--  commands are run by Sam in his Cloud Shell environment to do necessary Linux VM management to be able to use the  amlr-gliders package on the glider-proc VM in GCP:
 
 ```bash
 VM=glider-proc 
@@ -54,4 +58,4 @@ gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT2 && ./$SCRIPT2
 
 The install scripts are [here (pt 1)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt1.sh) and [here (pt 2)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt2.sh).
 
-TODO: there are additional steps for other users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.
+TODO: there are additional steps for  -->other users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.
