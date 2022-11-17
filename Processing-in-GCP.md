@@ -30,34 +30,37 @@ See the [gdm config wiki page](https://github.com/kerfoot/gdm/wiki/GliderDataMod
 
 # Provisioning the VM
 
-Create a VM named 'glider-proc' in the AMLR Dev GCP project and run the following commands to provision the VM. These commands are not generalized, and thus must be run from Sam's Cloud Shell.
+Create a VM named 'glider-proc' in the AMLR Dev GCP project and run the following commands to provision the VM. These commands are not generalized, and thus must be run from Sam's Cloud Shell. To provision from another source, users must changes the [install script path](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc.sh) in the `gcloud compute scp` command.
 
 ```bash
-VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh &&GROUP=amlr-gliders
+VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh && GROUP=amlr-gliders
 
 # Update users as necessary
-gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'added group $GROUP'"
+gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'Printing groups && groups"
 # restart is probably not acutally necessary for group, but it's a sanity check and ensures that apt-get won't run into 'process locked' issues
 # TODO: create other users and add them to the group as needed
 gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
 
-# Use scp rather than downloading from GH because of private repo
+# Use scp rather than downloading from GitHub because of private repo
 gcloud compute scp /home/sam_woodman/amlr-gcp-terraform/scripts/$SCRIPT $VM:/home/sam_woodman_noaa_gov/$SCRIPT --zone=$ZONE
 gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT && ./$SCRIPT"
 
 # Must run conda setup commands after sshing into VM
 gcloud compute ssh $VM --zone=$ZONE 
+# From within the VM:
 conda deactivate && conda config --set auto_activate_base false && conda update -yn base -c defaults conda
-conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders
+conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders && sudo chgrp -R $GROUP /opt/amlr-gliders
+
 
 # From in the VM, ssh into the SFMC from the command line once to add the SFMC as a trusted address
 ```
 
-On their first time ssh'ing into the VM, each user must:
+On their first time ssh'ing into the VM, each new user must:
 
-1) Add `export PATH="/opt/anaconda/miniconda3/bin:$PATH"` to the bottom of their `~/.bashrc` file
-2) Run `source ~/.bashrc`
-3) Run `conda init`
+1) Run: `echo export PATH="/opt/anaconda/miniconda3/bin:\$PATH" >> .bashrc` to add conda to the PATH
+2) Run: `source ~/.bashrc`
+3) Run: `conda init`
+4) Check the setup by running: `which conda` and making sure there's output, or running `conda env list` and making sure that amlr-gliders is listed.
 
 # Processing
 
