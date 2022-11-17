@@ -39,17 +39,17 @@ VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh && GROUP=
 gcloud compute ssh $VM --zone=$ZONE \
 	--command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov"
 
-# Add other users to group
-gcloud compute ssh $VM --zone=$ZONE \
-	--command="sudo useradd -m -g $GROUP anthony_cossio_noaa_gov \
-		&& sudo useradd -m -g $GROUP jen_walsh_noaa_gov \
-		&& sudo useradd -m -g $GROUP george_cutter_noaa_gov"
-
 # If users alreday exist, just add them to group
 gcloud compute ssh $VM --zone=$ZONE \
 	--command="sudo usermod -a -G $GROUP anthony_cossio_noaa_gov \
 		&& sudo usermod -a -G $GROUP jen_walsh_noaa_gov \
 		&& sudo usermod -a -G $GROUP george_cutter_noaa_gov"
+
+# If the above command fails, add new users
+gcloud compute ssh $VM --zone=$ZONE \
+	--command="sudo useradd -m -g $GROUP anthony_cossio_noaa_gov \
+		&& sudo useradd -m -g $GROUP jen_walsh_noaa_gov \
+		&& sudo useradd -m -g $GROUP george_cutter_noaa_gov"
 
 # restart toensure groups are ready, and that apt-get won't run into 'process locked' issues
 gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
@@ -65,10 +65,9 @@ gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT && ./$SCRIPT"
 gcloud compute ssh $VM --zone=$ZONE 
 # From within the VM:
 conda deactivate && conda config --set auto_activate_base false && conda update -yn base -c defaults conda
-conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders && sudo chgrp -R $GROUP /opt/amlr-gliders
-# New things are in /opt, so update again
-sudo chgrp -R $GROUP /opt/anaconda
-sudo chmod 770 -R /opt/anaconda
+conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders
+# New things are in /opt, so update permissions again
+GROUP=amlr-gliders && sudo chgrp -R $GROUP /opt/anaconda && sudo chmod 770 -R /opt/anaconda
 
 
 # From in the VM, ssh into the SFMC from the command line once to add the SFMC as a trusted address
@@ -83,7 +82,7 @@ On their first time ssh'ing into the VM (i.e., clicking the 'SSH' button , each 
 3) Run: `conda init`
 4) Check the setup by running: `conda env list` and making sure that amlr-gliders is listed.
 
-You should see no output for 1 and 2, but should for 3.
+You should see no output for 1 and 2, but should for 3 that includes several lines with 'no change ...'. Note that you may hit an error the first time you run `conda init`; if this happens, exit the command with ctrl-c, and run the `conda inti` command again.
 
 # Processing
 
