@@ -37,8 +37,22 @@ VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh && GROUP=
 
 # Update users as necessary
 gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'Printing groups && groups"
-# restart is probably not acutally necessary for group, but it's a sanity check and ensures that apt-get won't run into 'process locked' issues
-# TODO: create other users and add them to the group as needed
+
+# Add other users to group
+gcloud compute ssh $VM --zone=$ZONE \
+	--command="sudo useradd -m -g $GROUP anthony_cossio_noaa_gov \
+		&& sudo useradd -m -g $GROUP jen_walsh_noaa_gov \
+		&& sudo useradd -m -g $GROUP george_cutter_noaa_gov \
+		&& echo '$GROUP group members:' && members $GROUP"
+
+# If users alreday exist, just add them to group
+gcloud compute ssh $VM --zone=$ZONE \
+	--command="sudo usermod -a -G $GROUP anthony_cossio_noaa_gov \
+		&& sudo usermod -a -G $GROUP jen_walsh_noaa_gov \
+		&& sudo usermod -a -G $GROUP george_cutter_noaa_gov \
+		&& echo '$GROUP group members:' && members $GROUP"
+
+# restart toensure groups are ready, and that apt-get won't run into 'process locked' issues
 gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
 
 # Use scp rather than downloading from GitHub because of private repo
