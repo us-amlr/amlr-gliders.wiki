@@ -36,7 +36,8 @@ Create a VM named 'glider-proc' in the AMLR Dev GCP project and run the followin
 VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh && GROUP=amlr-gliders
 
 # Update users as necessary
-gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'Printing groups' && groups"
+gcloud compute ssh $VM --zone=$ZONE \
+	--command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov"
 
 # Add other users to group
 gcloud compute ssh $VM --zone=$ZONE \
@@ -65,6 +66,9 @@ gcloud compute ssh $VM --zone=$ZONE
 # From within the VM:
 conda deactivate && conda config --set auto_activate_base false && conda update -yn base -c defaults conda
 conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders && sudo chgrp -R $GROUP /opt/amlr-gliders
+# New things are in /opt, so update again
+sudo chgrp -R $GROUP /opt/anaconda
+sudo chmod 770 -R /opt/anaconda
 
 
 # From in the VM, ssh into the SFMC from the command line once to add the SFMC as a trusted address
