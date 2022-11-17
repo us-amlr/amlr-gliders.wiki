@@ -69,6 +69,8 @@ conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gli
 # From in the VM, ssh into the SFMC from the command line once to add the SFMC as a trusted address
 ```
 
+# New Users
+
 On their first time ssh'ing into the VM, each new user must:
 
 1) Run: `echo export PATH="/opt/anaconda/miniconda3/bin:\$PATH" >> .bashrc` to add conda to the PATH
