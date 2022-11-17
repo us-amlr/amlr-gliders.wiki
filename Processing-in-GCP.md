@@ -36,21 +36,19 @@ Create a VM named 'glider-proc' in the AMLR Dev GCP project and run the followin
 VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh && GROUP=amlr-gliders
 
 # Update users as necessary
-gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'Printing groups && groups"
+gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'Printing groups' && groups"
 
 # Add other users to group
 gcloud compute ssh $VM --zone=$ZONE \
 	--command="sudo useradd -m -g $GROUP anthony_cossio_noaa_gov \
 		&& sudo useradd -m -g $GROUP jen_walsh_noaa_gov \
-		&& sudo useradd -m -g $GROUP george_cutter_noaa_gov \
-		&& echo '$GROUP group members:' && members $GROUP"
+		&& sudo useradd -m -g $GROUP george_cutter_noaa_gov"
 
 # If users alreday exist, just add them to group
 gcloud compute ssh $VM --zone=$ZONE \
 	--command="sudo usermod -a -G $GROUP anthony_cossio_noaa_gov \
 		&& sudo usermod -a -G $GROUP jen_walsh_noaa_gov \
-		&& sudo usermod -a -G $GROUP george_cutter_noaa_gov \
-		&& echo '$GROUP group members:' && members $GROUP"
+		&& sudo usermod -a -G $GROUP george_cutter_noaa_gov"
 
 # restart toensure groups are ready, and that apt-get won't run into 'process locked' issues
 gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
@@ -58,6 +56,9 @@ gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start
 # Use scp rather than downloading from GitHub because of private repo
 gcloud compute scp /home/sam_woodman/amlr-gcp-terraform/scripts/$SCRIPT $VM:/home/sam_woodman_noaa_gov/$SCRIPT --zone=$ZONE
 gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT && ./$SCRIPT"
+# For interactive questions from miniconda install:
+	# Install path: /opt/anaconda/miniconda3
+	# Respond 'yes' to conda init question
 
 # Must run conda setup commands after sshing into VM
 gcloud compute ssh $VM --zone=$ZONE 
@@ -71,12 +72,14 @@ conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gli
 
 # New Users
 
-On their first time ssh'ing into the VM, each new user must:
+On their first time ssh'ing into the VM (i.e., clicking the 'SSH' button , each new user must:
 
-1) Run: `echo export PATH="/opt/anaconda/miniconda3/bin:\$PATH" >> .bashrc` to add conda to the PATH
+1) Run: `echo export PATH="/opt/anaconda/miniconda3/bin:\$PATH" >> .bashrc` to add conda to the user PATH
 2) Run: `source ~/.bashrc`
 3) Run: `conda init`
-4) Check the setup by running: `which conda` and making sure there's output, or running `conda env list` and making sure that amlr-gliders is listed.
+4) Check the setup by running: `conda env list` and making sure that amlr-gliders is listed.
+
+You should see no output for 1 and 2, but should for 3.
 
 # Processing
 
