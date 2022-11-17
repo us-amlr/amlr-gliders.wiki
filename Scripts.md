@@ -80,7 +80,7 @@ Input arguments:
 
 * deployments_path: Fourth argument; the machine path to the (likely mounted) glider deployments directory. In GCP, this will be the mounted bucket path (e.g., '$HOME/amlr-gliders-deployments-dev').
 
-* --numcores: The number of cores to use when processing. If greater than 1, parallel processing using the [multiprocessing](https://docs.python.org/3/library/multiprocessing.html) module will be used to parse DBA files and write NGDAC files. This argument must be between 1 and the number of cores of the current machine. 
+* --numcores: The number of cores to use when processing. If greater than 1, parallel processing using the [multiprocessing](https://docs.python.org/3/library/multiprocessing.html) module will be used to parse DBA files and write NGDAC files. The default value is 0, which means that all possible cores will be used. If user-provided, this argument must be between 1 and the number of cores of the current machine. 
 
 * --loadfromtmp: Boolean flag; indicates if the gdm object should be created from parquet files in the glider-YYYYmmdd/data/tmp directory. Default (i.e., if the flag is not included) is false.
 

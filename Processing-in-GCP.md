@@ -10,26 +10,74 @@ This page describes how these scripts can be used to process AMLR glider data in
 
 [Todo](https://github.com/us-amlr/amlr-gliders/issues/2): add test files to the repo to use in the below examples.
 
+# Checklist to Process Glider Data
+
+See below for more details on each step
+
+- Create the deployment folder in the glider deployemnt bucket
+- Ensure the deployment folder has the gdm config files
+- Create VM in GCP, and provision the VM
+- SSH into VM and run startup script
+- Process!
+
 # Deployment Config Files
 
 To process data and write outputs with appropriate metadata, amlr-gliders requires that each deployment have four yaml metadata files. As described in the [AMLR Glider Directory Structure](https://docs.google.com/document/d/1X5DB4rQRBhBqnFdAAY_5Eyh_yPjG3UZ43Ga7ZGWcSsg/edit?usp=sharing), these files live in 'glider-YYYYmmdd/glider/config/gdm' and must be part of each glider deployment directory. 
 
-Templates for these files (deployment.yml, instruments.yml, sensor_defs.yml, and global_attributes.yml) are in the [amlr-gliders/resources](https://github.com/us-amlr/amlr-gliders/tree/main/resources/config-templates) folder. Note that there are two different global_attributes.yml templates: one for FREEBYRD deployments and one for SANDIEGO deployments. The deployment, instruments, and global_attributes yaml files will need to be updated with relevant metadata for each deployment; sensor_defs.yml only needs to be updated if Teledyne adds new sensors to the gliders.
+Templates for these files (deployment.yml, instruments.yml, sensor_defs.yml, and global_attributes.yml) are in the [amlr-gliders/resources](https://github.com/us-amlr/amlr-gliders/tree/main/resources/config-templates) folder. Files will need to be updated as described in [this doc](https://docs.google.com/document/d/17rSzdOhsWRPvI_hirdmBVX0ohZ3S_M-HzMBHoe9izbU/edit?usp=sharing): the deployment, instruments, and global_attributes yaml files will need to be updated with relevant metadata for each deployment, while sensor_defs.yml only needs to be updated if Teledyne adds new sensors to the gliders.
 
 See the [gdm config wiki page](https://github.com/kerfoot/gdm/wiki/GliderDataModel-Configuration-Files#contents) for more details.
+
+# Provisioning the VM
+
+Create a VM named 'glider-proc' in the AMLR Dev GCP project and run the following commands to provision the VM. These commands are not generalized, and thus must be run from Sam's Cloud Shell.
+
+```bash
+VM=glider-proc && ZONE=us-east4-b && SCRIPT=install_gce_glider_proc.sh &&GROUP=amlr-gliders
+
+# Update users as necessary
+gcloud compute ssh $VM --zone=$ZONE --command="sudo groupadd $GROUP && sudo usermod -a -G $GROUP sam_woodman_noaa_gov && echo 'added group $GROUP'"
+# restart is probably not acutally necessary for group, but it's a sanity check and ensures that apt-get won't run into 'process locked' issues
+# TODO: create other users and add them to the group as needed
+gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
+
+# Use scp rather than downloading from GH because of private repo
+gcloud compute scp /home/sam_woodman/amlr-gcp-terraform/scripts/$SCRIPT $VM:/home/sam_woodman_noaa_gov/$SCRIPT --zone=$ZONE
+gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT && ./$SCRIPT"
+
+# Must run conda setup commands after sshing into VM
+gcloud compute ssh $VM --zone=$ZONE 
+conda deactivate && conda config --set auto_activate_base false && conda update -yn base -c defaults conda
+conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders
+
+# From in the VM, ssh into the SFMC from the command line once to add the SFMC as a trusted address
+```
+
+On their first time ssh'ing into the VM, each user must:
+
+1) Add `export PATH="/opt/anaconda/miniconda3/bin:$PATH"` to the bottom of their `~/.bashrc` file
+2) Run `source ~/.bashrc`
+3) Run `conda init`
 
 # Processing
 
 A sample shell script that can be run on the glider-poc VM can be found [here](https://github.com/us-amlr/amlr-gliders/blob/main/resources/sample-script.sh); these commands can also be copied from the sample script and run directly in the ssh window. The individual Python scripts and their inputs are described in more detail on the [Scripts page](https://github.com/us-amlr/amlr-gliders/wiki/Scripts).
 
-Note that before running any of the below commands, two commands must be run on the glider-proc VM: 1) the `startup_glider_proc.sh` script to use gcsfuse to mount the glider deployment and raw imagery buckets, and 2) the amlr-gliders conda environment must be activated. 
+As noted in the sample script, two commands must be run on the glider-proc VM before running any of the below scripts: 
+
+```bash
+/opt/startup_glider_proc.sh
+conda activate amlr-gliders
+```
+
+These commands 1) use gcsfuse to mount the glider deployment and raw imagery buckets, and 2) activate the amlr-gliders conda environment. 
 
 ## Scrape Files from the SFMC
 
 Rsync files from the SFMC to the VM, and then copy specified files (described [here](https://github.com/us-amlr/amlr-gliders/wiki/Processing-in-GCP#scrape-data-from-the-sfmc)) to the glider deployment folder in the glider deployments directory.
 
 ```bash
-amlr-gliders/scripts/amlr_scrape_sfmc.py amlr07-20221025 SANDIEGO
+/opt/amlr-gliders/scripts/amlr_scrape_sfmc.py amlr07-20221025 SANDIEGO
 
 ```
 
@@ -40,7 +88,7 @@ Convert Slocum binary files to ascii DBA files.
 This script requires that the glider deployment bucket be mounted on the VM (at the bucket_path argument). The script runs the provided processDbds_usamlr.sh file on the 'binary' folder for the given deployment/mode, and attempts to write the output files to the relevant 'ascii' folder. For instance, in the below command the script attembs to convert all binary files in 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/binary/rt' to ascii files, and then write the ascii files to 'amlr-gliders-deployments-dev/SANDIEGO/2022/amlr07-20221025/glider/data/in/ascii/rt'.
 
 ```bash
-amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --processDbds_file=amlr-gliders/resources/processDbds_usamlr.sh
+/opt/amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --processDbds_file=amlr-gliders/resources/processDbds_usamlr.sh
 ```
 
 ## DBA Files to NetCDF
@@ -48,7 +96,7 @@ amlr-gliders/scripts/amlr_binary_to_dba.py amlr07-20221025 SANDIEGO rt --bucket_
 Parse DBA files (with minor data cleaning), write data products as specified, and returned the parsed data. 
 
 ```bash
-amlr-gliders/scripts/amlr_process_glider.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --numcores=16 --write_trajectory
+/opt/amlr-gliders/scripts/amlr_process_dba_to_nc.py amlr07-20221025 SANDIEGO rt --bucket_path=amlr-gliders-deployments-dev --write_trajectory
 ```
 
 ### Data Cleaning and Calculations
