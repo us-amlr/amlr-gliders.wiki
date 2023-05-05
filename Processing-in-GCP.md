@@ -64,8 +64,14 @@ gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT && ./$SCRIPT"
 # Must run conda setup commands after sshing into VM
 gcloud compute ssh $VM --zone=$ZONE 
 # From within the VM:
-conda deactivate && conda config --set auto_activate_base false && conda update -yn base -c defaults conda
-conda env create -f /opt/amlr-gliders/environment.yml && conda activate amlr-gliders && pip install -e /opt/amlr-gliders
+conda deactivate \
+	&& conda config --set auto_activate_base false \
+	&& conda update -yn base -c defaults conda \
+	&& conda install -n base conda-libmamba-solver \
+	&& conda config --set solver libmamba \
+	&& conda env create -f /opt/amlr-gliders/environment.yml \
+	&& conda activate amlr-gliders \
+	&& pip install -e /opt/amlr-gliders
 # New things are in /opt, so update permissions again
 GROUP=amlr-gliders && sudo chgrp -R $GROUP /opt/anaconda && sudo chmod 770 -R /opt/anaconda
 

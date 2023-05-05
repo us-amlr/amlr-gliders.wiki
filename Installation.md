@@ -37,25 +37,4 @@ Similar to local installation, theoretically users should be able to open a term
 
 # Google Cloud - VM
 
-Within the AMLR GCP Dev project...
-
-TODO: update
-
-The following<!--  commands are run by Sam in his Cloud Shell environment to do necessary Linux VM management to be able to use the  amlr-gliders package on the glider-proc VM in GCP:
-
-```bash
-VM=glider-proc 
-ZONE=us-east4-b 
-SCRIPT1=install_gce_glider_proc_pt1.sh
-SCRIPT2=install_gce_glider_proc_pt2.sh
-
-gcloud compute scp /home/sam_woodman/amlr-gcp-terraform/scripts/$SCRIPT1 $VM:/home/sam_woodman_noaa_gov/$SCRIPT1 --zone=$ZONE
-gcloud compute scp /home/sam_woodman/amlr-gcp-terraform/scripts/$SCRIPT2 $VM:/home/sam_woodman_noaa_gov/$SCRIPT2 --zone=$ZONE
-gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT1 && ./$SCRIPT1"
-gcloud compute instances stop $VM --zone=$ZONE && gcloud compute instances start $VM --zone=$ZONE
-gcloud compute ssh $VM --zone=$ZONE --command="chmod +x ~/$SCRIPT2 && ./$SCRIPT2"
-```
-
-The install scripts are [here (pt 1)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt1.sh) and [here (pt 2)](https://github.com/us-amlr/amlr-gcp-terraform/blob/main/scripts/install_gce_glider_proc_pt2.sh).
-
-TODO: there are additional steps for  -->other users (i.e., other than Sam) to be able to run amlr-glider scripts on glider-proc.
+In progress
